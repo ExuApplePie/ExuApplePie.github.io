@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* The site is designed for a light background. Set it explicitly so a dark browser
+   or viewer theme can't show through and leave dark text on a dark page. */
+:root {
+  color-scheme: light;
+}
+html,
+body {
+  background-color: #ffffff;
+  color: #1f2937;
+}
+
+body {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+/* Long-form project pages read better in a sans-serif; headings stay mono. */
+.case-study {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+.case-study h1,
+.case-study h2,
+.case-study h3,
+.case-study .mono {
+  font-family: "IBM Plex Mono", monospace;
+}

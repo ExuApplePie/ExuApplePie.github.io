@@ -1,0 +1,43 @@
+/* Styles for the animated diagrams on project pages (see public/js/dia.js). */
+.dia-root {
+  --bg: #fff;
+  --card: #fff;
+  --ink: #14243a;
+  --dim: #4d5f76;
+  --line: #c9d8e4;
+  --blue: #0b4ea2;
+  --red: #c8102e;
+  --soft: #e6eff8;
+  --on: #fff;
+}
+.dia-root .scroll { overflow-x: auto; }
+.dia-root .dia { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 14px 0 8px; }
+.dia-root .dia svg { display: block; width: 100%; height: auto; color: var(--dim); }
+.dia-root svg text { font-family: "IBM Plex Sans", sans-serif; font-size: 12px; fill: var(--dim); text-anchor: middle; }
+.dia-root svg .nt { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.dia-root svg text[text-anchor="start"], .dia-root .grp text { text-anchor: start; }
+.dia-root .node rect { fill: var(--bg); stroke: var(--blue); stroke-width: 1.5; }
+.dia-root .node.db rect { fill: var(--soft); }
+.dia-root .node.ext rect, .dia-root .node.person rect { stroke: var(--dim); stroke-dasharray: 5 4; }
+.dia-root .node.core rect { stroke-width: 3; }
+.dia-root .node.lit rect { fill: var(--blue); }
+.dia-root .node.lit text { fill: var(--on) !important; }
+.dia-root .node.bad rect { fill: var(--red); stroke: var(--red); }
+.dia-root .grp rect { fill: none; stroke: var(--line); stroke-dasharray: 3 4; }
+.dia-root .edge path { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.dia-root .edge.dash path { stroke-dasharray: 5 4; }
+.dia-root .edge text { paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.dia-root .edge.lit { color: var(--red); }
+.dia-root .edge.lit path { stroke-width: 3; }
+.dia-root .edge.lit text { fill: var(--red); font-weight: 600; }
+.dia-root .dot { fill: var(--red); stroke: var(--card); stroke-width: 2; }
+.dia-root .ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dia-root .ctl button, .dia-root .ctl select { border: 1px solid var(--line); background: var(--card); border-radius: 8px; min-height: 44px; padding: 8px 14px; font-size: 15px; cursor: pointer; }
+.dia-root .ctl .play { background: var(--blue); color: var(--on); min-width: 80px; font-weight: 600; }
+.dia-root .ctl input { flex: 1 1 140px; min-width: 100px; min-height: 44px; accent-color: var(--red); }
+.dia-root .pos { color: var(--dim); font-variant-numeric: tabular-nums; }
+.dia-root .say { min-height: 110px; padding: 12px 2px; }
+.dia-root .say strong { font-size: 18px; }
+.dia-root .say p { margin: 2px 0; color: #374151; }
+.dia-root .say.bad strong { color: var(--red); }
+.dia-root .metric { color: var(--red); font-weight: 600; }

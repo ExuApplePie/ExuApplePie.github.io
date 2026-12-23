@@ -1,0 +1,238 @@
+---
+import Base from "../../layouts/Base.astro";
+import TopBar from "../../components/project/TopBar.astro";
+import Heading from "../../components/project/Heading.astro";
+import Footer from "../../components/Footer.astro";
+import "../../styles/diagrams.css";
+
+const m = (f: string) => `/media/arknights/${f}`;
+const repo = "https://github.com/ExuApplePie/ArknightsRecruitmentOptimizer";
+
+const stats = [
+  { value: "≈ 59 ms", label: "from key press to answer (was 1.75 s)" },
+  { value: "228", label: "automated test cases" },
+  { value: "13", label: "architecture decision records" },
+  { value: "0", label: "websites needed: it solves locally" },
+];
+
+const timings = [
+  ["Capture the game window", "29.5"],
+  ["Find the tag buttons", "4.2"],
+  ["Read the 5 buttons (OCR and template check)", "29.6"],
+  ["Solve and build the rows", "0.3"],
+  ["Draw the result card", "8.2"],
+];
+
+const beforeAfter = [
+  ["Ran against an Android emulator", "Works with the official PC client, at any resolution or window size"],
+  ["Typed the tags into a calculator website with Playwright", "Solves locally from the game's own data, with a weekly check for changes"],
+  ["Fixed screen coordinates", "Finds the tag buttons by their layout"],
+  ["Started Tesseract once per button: about 1.75 s a scan", "Tesseract loaded once inside the app: about 59 ms"],
+  ["Results in a browser tab", "A transparent overlay on top of the game, plus a watch mode"],
+  ["Built by hand with a batch file", "CI runs the tests, and a version bump publishes a release with its SHA-256 hash"],
+];
+---
+
+<Base
+  title="Arknights Recruitment Optimizer"
+  description="A Windows overlay that reads Arknights recruitment tags with computer vision and shows the combinations that guarantee a rare operator."
+>
+  <TopBar />
+  <main class="case-study dia-root text-gray-700">
+    <!-- Hero -->
+    <section class="border-b-4 bg-gray-50" style="border-color: var(--accent)">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 lg:grid-cols-[1fr_1.4fr] lg:py-16">
+        <div>
+          <a href="/#projects" class="mono text-sm" style="color: var(--accent)">&larr; All projects</a>
+          <h1 class="mt-3 text-4xl font-bold text-gray-900 sm:text-5xl">Arknights Recruitment Optimizer</h1>
+          <p class="mt-5 text-xl leading-snug text-gray-700">
+            Reads the five recruitment tags on screen and shows, in a transparent overlay, which combinations guarantee a 4★ operator or better.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            {["Python", "Tesseract OCR", "NumPy", "Tk", "Windows API", "pytest", "GitHub Actions"].map((s) => (
+              <span class="rounded-md bg-gray-900 px-2.5 py-1 text-xs font-medium text-white">{s}</span>
+            ))}
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href={repo} class="rounded-lg px-5 py-3 font-semibold text-white" style="background-color: var(--accent)">View the code ↗</a>
+          </div>
+        </div>
+        <figure>
+          <video
+            class="w-full rounded-xl border-4 border-white bg-black shadow-lg"
+            controls autoplay muted loop playsinline preload="metadata"
+            poster={m("demo-poster.jpg")} src={m("demo.mp4")}
+            aria-label="Recording: the overlay reading recruitment tags and pointing out guaranteed 4-star combinations"
+          ></video>
+          <figcaption class="mt-2 text-sm text-gray-600">
+            Three rounds in the PC client. With no rare combination it says to recycle the tags. Then it spots Summon and Fast-Redeploy, and both lead to a 4★ operator.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Numbers -->
+    <section class="mx-auto max-w-6xl px-6 py-10">
+      <dl class="grid grid-cols-2 gap-6 md:grid-cols-4">
+        {stats.map((s) => (
+          <div class="rounded-xl border border-gray-200 bg-gray-50 p-5">
+            <dt class="text-sm text-gray-600">{s.label}</dt>
+            <dd class="mono mt-1 text-3xl font-bold text-gray-900">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <!-- Problem -->
+    <section class="mx-auto grid max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[1fr_2fr]">
+      <Heading id="problem" kicker="Why">The problem</Heading>
+      <div class="max-w-[68ch] space-y-4 text-lg leading-relaxed">
+        <p>Each recruitment in Arknights shows five tags, and only certain combinations guarantee a higher-rarity operator. Checking every combination by hand, many times a day, is slow and easy to get wrong.</p>
+        <p>My first version read the tags from an emulator and typed them into a calculator website. When the game got an official PC client, I rebuilt it from the ground up to be fast, local and properly tested.</p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="bg-gray-50 py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="how" kicker="How it works">From key press to answer</Heading>
+        <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+          Press Ctrl+Alt+R on the recruitment screen, or turn on watch mode and it reads every new screen by itself. Press Play to step through one scan.
+        </p>
+        <div data-flow="scan"></div>
+        <div class="mt-10 grid gap-8 md:grid-cols-2">
+          <div class="rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-xl font-semibold text-gray-900">What the overlay shows</h3>
+            <ul class="mt-3 list-disc space-y-2 pl-5">
+              <li>Combinations that guarantee 4★ or better, grouped by rarity, with 5★ and 6★ rows highlighted.</li>
+              <li>1★-only combinations such as Robot, with a reminder to set 3:50:00 or less.</li>
+              <li>A "Saw:" row with the tags it read, marking any it was unsure of.</li>
+              <li>"Move the mouse" when the cursor covers a tag, instead of guessing.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-xl font-semibold text-gray-900">Watch mode, cheaply</h3>
+            <p class="mt-3">
+              It does not read the screen on a timer. Each check grabs a thin strip around the tag buttons, shrinks it to a small grey picture and compares it with the last one. The full read runs only when the strip changed and then stopped moving, so idle cost is a few percent of one core.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="speed" kicker="Case study">From 1.75 seconds to 59 milliseconds</Heading>
+      <div class="mt-8 grid gap-8 lg:grid-cols-2">
+        <div class="max-w-[64ch] space-y-4 text-lg leading-relaxed">
+          <p>The target was an answer within 0.1 seconds of the key press. The old design took about 1.75 seconds, and the cause was OCR, not image processing.</p>
+          <p>Tesseract was started as a separate process for every tag button, and starting a process costs about 1.13 seconds on my machine, even for a blank image. That floor alone is more than ten times the budget, so no amount of tuning could have met the target.</p>
+          <p>The fix loads the Tesseract library into the app once, through its C API. Start-up costs about 44 ms one time, and reading a button then takes about 4 ms.</p>
+        </div>
+        <div>
+          <table class="w-full text-left">
+            <caption class="mb-2 text-left text-sm text-gray-600">Median time per stage, in milliseconds, measured on a 2560x1440 display.</caption>
+            <tbody>
+              {timings.map(([stage, ms]) => (
+                <tr class="border-b border-gray-200">
+                  <td class="py-2.5 pr-4">{stage}</td>
+                  <td class="mono py-2.5 text-right">{ms}</td>
+                </tr>
+              ))}
+              <tr>
+                <td class="py-2.5 pr-4 font-semibold text-gray-900">Capture, read and solve</td>
+                <td class="mono py-2.5 text-right font-semibold text-gray-900">≈ 59</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-3 text-sm text-gray-600">Windows is not a real-time system, so these are measured numbers, not a guarantee. Drawing a long list has a tail of up to 38 ms.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before and after -->
+    <section class="bg-gray-50 py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="rework" kicker="Iteration">What the rework changed</Heading>
+        <div class="mt-8 overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b border-gray-300">
+                <th class="py-3 pr-6 font-semibold text-gray-900">First version</th>
+                <th class="py-3 font-semibold text-gray-900">Rework</th>
+              </tr>
+            </thead>
+            <tbody>
+              {beforeAfter.map(([a, b]) => (
+                <tr class="border-b border-gray-200 align-top">
+                  <td class="py-3 pr-6">{a}</td>
+                  <td class="py-3">{b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering practice -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="practice" kicker="Engineering">Built to be trusted</Heading>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        <div class="rounded-xl border border-gray-200 p-5">
+          <h3 class="text-lg font-semibold text-gray-900">Tested against real screens</h3>
+          <p class="mt-2">228 test cases. Detection runs against real screenshots at 1080p and 1440p, including a menu screen that must not be read as a recruitment screen.</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 p-5">
+          <h3 class="text-lg font-semibold text-gray-900">Game data treated as untrusted</h3>
+          <p class="mt-2">Operator data comes from a community-maintained copy of the game files. A weekly GitHub Action checks it for changes and opens a pull request, and the app refuses data it does not recognise.</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 p-5">
+          <h3 class="text-lg font-semibold text-gray-900">Releases with one change</h3>
+          <p class="mt-2">Bumping the version tags the commit, runs the tests, builds a single Windows executable with Tesseract inside, and publishes it with its SHA-256 hash.</p>
+        </div>
+      </div>
+      <p class="mt-8 max-w-[68ch] text-lg leading-relaxed">
+        Each design choice is written down as an architecture decision record, from solving locally to how tags are detected. They are in the repository's <a class="underline" href={`${repo}/tree/overhaul/local-solver-cv-overlay/docs/adr`}>docs/adr folder</a>.
+      </p>
+      <!-- TODO: once the rework is merged to main, change this link to point at main instead of the branch -->
+    </section>
+  </main>
+  <Footer />
+  <script is:inline src="/js/dia.js"></script>
+  <script is:inline>
+    {
+      const scan = {
+        title: "One scan",
+        claim: "What happens between pressing the hotkey and seeing the overlay",
+        w: 960, h: 300,
+        nodes: {
+          key: { x: 90, y: 70, t: "Hotkey", s: "or watch mode", k: "person" },
+          cap: { x: 300, y: 70, t: "Capture window", s: "about 30 ms" },
+          grid: { x: 520, y: 70, t: "Find the buttons", s: "by layout, about 4 ms" },
+          ocr: { x: 750, y: 70, t: "Read 5 tags", s: "in-app Tesseract" },
+          data: { x: 750, y: 230, t: "Game data", s: "bundled snapshot", k: "db" },
+          solve: { x: 520, y: 230, t: "Solve locally", s: "under 1 ms", k: "core" },
+          ov: { x: 300, y: 230, t: "Overlay", s: "Tk, on top of the game" },
+        },
+        edges: [
+          ["key", "cap", ""],
+          ["cap", "grid", "frame"],
+          ["grid", "ocr", "5 crops"],
+          ["ocr", "solve", "tags", { lx: 30 }],
+          ["data", "solve", "pool"],
+          ["solve", "ov", "rows"],
+        ],
+        steps: [
+          { e: 0, h: "Press the key", t: "A \"Scanning\" note is drawn before the screen is even captured, so the key always feels instant." },
+          { e: 1, h: "Capture", t: "The game window is grabbed in about 30 ms at 1440p." },
+          { e: 2, h: "Find the tag buttons", t: "The five buttons are found by their shape and layout, with no fixed coordinates, so any resolution and window size works." },
+          { e: 3, h: "Read the text", t: "Each button is read by Tesseract running inside the app and snapped to the fixed list of tags. Image templates give a second opinion, and an unsure read is retried on fresh frames." },
+          { e: 4, h: "Know the operators", t: "The recruitment pool comes from the game's own data, shipped with the app and checked weekly for changes." },
+          { e: 5, h: "Solve and show", t: "Every combination of the five tags is checked in under a millisecond, and the overlay shows the ones that guarantee 4★ or better." },
+        ],
+      };
+      document.querySelectorAll("[data-flow=scan]").forEach((e) => Dia.flow(e, scan));
+    }
+  </script>
+</Base>

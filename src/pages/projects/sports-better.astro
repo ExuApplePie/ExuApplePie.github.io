@@ -1,0 +1,344 @@
+---
+import Base from "../../layouts/Base.astro";
+import TopBar from "../../components/project/TopBar.astro";
+import Heading from "../../components/project/Heading.astro";
+import Lightbox from "../../components/project/Lightbox.astro";
+import Footer from "../../components/Footer.astro";
+import "../../styles/diagrams.css";
+
+const m = (f: string) => `/media/sports-better/${f}`;
+
+const stats = [
+  { value: "10,000", label: "simulations per game" },
+  { value: "22,492", label: "past games, over 18 seasons" },
+  { value: "3,111", label: "automated tests" },
+];
+
+const stack = [
+  {
+    name: "Python and NumPy",
+    text: "The simulator runs in batches, so 10,000 games take about 0.06 seconds instead of over a second.",
+  },
+  {
+    name: "PostgreSQL",
+    text: "Holds 18 seasons of games, and doubles as the job queue so work survives a restart.",
+  },
+  {
+    name: "Angular",
+    text: "The app itself. Filters live in the address bar, cached data shows right away while fresh data loads, and a switch shows the working behind each number.",
+  },
+];
+
+const load = [
+  {
+    name: "One queue for the extras",
+    text: "Each forecast used to start 15 background threads at once to write its explanations, which pushed the API to about 119% CPU. Now all of that goes through one worker that takes jobs in order, and a test fails if new code starts its own thread.",
+  },
+  {
+    name: "Heavy reports wait for a quiet PC",
+    text: "Big reports are rows in a Postgres job queue. A load gate holds them back while the PC is busy, and the worker sends heartbeats and saves its progress in chunks. If it dies, the job goes back in the queue after two minutes and picks up where it left off.",
+  },
+  {
+    name: "Prices that survive a sleeping PC",
+    text: "A small cloud server reads public prices into its own queue while the PC is asleep. The PC pulls from it once a minute and only confirms a message after saving it, so a price can arrive twice, which is ignored, but never goes missing.",
+  },
+];
+
+const cases = [
+  {
+    id: "cold-start",
+    title: "The first forecast of the day took a minute",
+    metric: "59.8 to 30.4 seconds, cold",
+    text: [
+      "After a quiet spell, the first forecast took about a minute, while every one after it took about a second. Most of that minute went to reading scattered rows from a play-by-play table of about 24 GB.",
+      "I added a partial covering index, so those reads come straight from the index, and checked that the forecasts came out identical before and after. Two requests that arrive at the same time now share one load instead of doing it twice.",
+    ],
+  },
+  {
+    id: "calibration",
+    title: "A tuning that looked great, then didn't hold up",
+    metric: "70% forecast, about 45% actual",
+    text: [
+      "I tuned the shot forecasts on the 2021 to 2024 seasons, and they passed a check on 2025. On real nights, though, the calls it was 70% sure of came true only about 45% of the time.",
+      "I'd written down ahead of time when I would turn it off, so I followed that and switched it off after 17 days. New tunings now run quietly in the background first.",
+    ],
+  },
+  {
+    id: "not-the-database",
+    title: "A slow page that wasn't the database's fault",
+    metric: "1,497 ms to 4.3 ms",
+    flow: "gil",
+    text: [
+      "A history page took 1.5 seconds to load, and over 12 on bad requests, but the query itself took a millisecond. The page was stuck waiting for Python's interpreter lock while simulations ran.",
+      "I cached the finished report under a fingerprint of the data behind it, so it can't go stale, and sent 25 rows at a time. Moving simulations into their own process is next.",
+    ],
+  },
+  {
+    id: "queries",
+    title: "991 queries where 17 would do",
+    metric: "991 to 17 queries per sync",
+    flow: "nplus",
+    text: [
+      "Each hourly sync ran about 991 database queries, even when nothing had changed, because every finished game asked its own questions one at a time.",
+      "Now it reads the week once, compares in memory and writes only what changed. A test keeps the count from creeping back up.",
+    ],
+  },
+];
+
+const replaced = [
+  ["Go API", "Python API", "Nothing was using it"],
+  ["Redis and Superset", "Removed", "Nothing was using them"],
+  ["One loop per goal", "NumPy batches", "1.08 to 0.063 seconds"],
+  ["Real line-ups in replays", "Rosters known beforehand", "Knowing who played is a peek at the future"],
+  ["Full reports in every list", "Short summaries", "165 MB down to 1.0 MB"],
+  ["Written rules", "Rules as tests", "A test can't be ignored"],
+];
+
+const screens = [
+  { file: "games.jpg", alt: "Tonight's games", caption: "A night at a glance: win chance, score, and whether the line-ups are known." },
+  { file: "matchup-why.jpg", alt: "Why this forecast", caption: "Reasons, not only a number: what moves the forecast, and how each side wins." },
+  { file: "injuries.jpg", alt: "Injury context", caption: "Who is out, for how long, and how the team did without and with each player. Shown as history, never fed to the forecast." },
+  { file: "live-later.jpg", alt: "Live after two periods", caption: "Live: 3 to 0 after two periods, 91% to win." },
+  { file: "live-chart.jpg", alt: "Live win-chance chart", caption: "The same game over time: one dot per simulation, a dotted line per goal." },
+  { file: "accuracy.jpg", alt: "Model reliability", caption: "The accuracy page, which tracks how the forecasts have done over time." },
+  { file: "stats-search.jpg", alt: "Stats search", caption: "Ask in plain words, and the app shows how it read the question so you can correct it. No language model involved." },
+];
+---
+
+<Base
+  title="Sports Better"
+  description="My own NHL forecast app: it simulates each game 10,000 times, explains its leanings and follows games live."
+>
+  <TopBar />
+  <main class="case-study dia-root text-gray-700">
+    <!-- Hero -->
+    <section class="border-b-4 bg-[#eef4fa]" style="border-color: #c8102e">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 lg:grid-cols-[1fr_1.4fr] lg:py-16">
+        <div>
+          <a href="/#projects" class="mono text-sm" style="color: var(--accent)">&larr; All projects</a>
+          <h1 class="mt-3 text-5xl font-bold text-gray-900 sm:text-6xl">Sports Better</h1>
+          <p class="mt-5 text-xl leading-snug text-gray-700">
+            It simulates tonight's NHL games 10,000 times each, tells me who's likely to win and why, and follows games live.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            {["Python", "NumPy", "PostgreSQL", "Angular", "Docker", "AI coding tools"].map((s) => (
+              <span class="rounded-md bg-gray-900 px-2.5 py-1 text-xs font-medium text-white">{s}</span>
+            ))}
+          </div>
+          <nav class="mt-6 flex flex-wrap gap-2 text-sm font-medium" aria-label="On this page">
+            <a class="rounded-lg border border-gray-300 bg-white px-3 py-2" href="#how">How it works</a>
+            <a class="rounded-lg border border-gray-300 bg-white px-3 py-2" href="#load">Handling load</a>
+            <a class="rounded-lg border border-gray-300 bg-white px-3 py-2" href="#cases">Case studies</a>
+            <a class="rounded-lg border border-gray-300 bg-white px-3 py-2" href="#results">Results</a>
+            <a class="rounded-lg border border-gray-300 bg-white px-3 py-2" href="#screens">Screens</a>
+          </nav>
+        </div>
+        <figure>
+          <video
+            class="w-full rounded-xl border-4 border-white bg-black shadow-lg"
+            controls autoplay muted loop playsinline preload="metadata"
+            poster={m("live-poster.jpg")} src={m("live.webm")}
+            aria-label="Recording: Utah at Vancouver simulated live, the win chance moving from 37 to 59 to 91 percent"
+          ></video>
+          <figcaption class="mt-2 text-sm text-gray-600">
+            Utah at Vancouver on 21 December 2026, replayed from two saved moments. Vancouver starts at 37%, reaches 59% late in the first period and 91% after the second.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Numbers -->
+    <section class="mx-auto max-w-6xl px-6 py-10">
+      <dl class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        {stats.map((s) => (
+          <div class="rounded-xl border border-gray-200 bg-gray-50 p-5">
+            <dt class="text-sm text-gray-600">{s.label}</dt>
+            <dd class="mono mt-1 text-3xl font-bold text-gray-900">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <!-- Problem -->
+    <section class="mx-auto grid max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[1fr_2fr]">
+      <Heading id="problem" kicker="Why">Why I built it</Heading>
+      <div class="max-w-[68ch] space-y-4 text-lg leading-relaxed">
+        <p class="text-2xl leading-snug text-gray-900">I wanted my own forecast for every NHL game, and a way to tell whether it was any good.</p>
+        <p>Printing a percentage is easy. What matters is whether the games it calls at 60% actually go that way about 60% of the time. So the app forecasts games, players and goalies from the same simulations, never uses anything it couldn't have known before puck drop, and keeps a running record of how it's done.</p>
+        <p>It runs every day on my own PC, just for me.</p>
+        <p>It's also the first big project I've built with AI coding tools, and I'm still learning how to work with them well. A few things I've made a priority along the way:</p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li><strong>A solid plan first.</strong> I work out what I'm building and how I'll know it works before any code gets written.</li>
+          <li><strong>Tests and CI.</strong> Over 3,000 automated tests run on every change, so I know what I'm actually getting.</li>
+          <li><strong>Observability and metrics.</strong> AI tools rarely add logging, metrics or tracing unless you ask, so I built them in on purpose. The first traces found a page that was running 858 database queries.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- How -->
+    <section class="bg-[#eef4fa] py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="how" kicker="How it works">How a forecast is made</Heading>
+        <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+          For each shooter it estimates how many shots they take, how often those go in, and how good the goalie is. Players with only a few games are pulled toward the average, then the whole game is played out thousands of times. Every number comes from the same simulated games, so a player's goals always add up with the team's score.
+        </p>
+        <p class="mt-3 text-sm text-gray-600">Press Play, or step through each diagram with Next.</p>
+        <div data-flow="fc"></div>
+        <h3 class="mt-10 text-2xl font-semibold text-gray-900">During a game</h3>
+        <p class="mt-3 max-w-[68ch] text-lg leading-relaxed">
+          The live simulator keeps the pregame view of both teams and plays only the time that is left, five seconds at a time, from the real score, clock and penalties.
+        </p>
+        <div data-flow="live"></div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="architecture" kicker="System">Architecture</Heading>
+      <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+        Official data comes in every hour and is saved untouched before anything reads it. Forecasts are only ever added, never edited. Betting prices live in a separate store, and a test fails if the forecasting code can reach them.
+      </p>
+      <div id="arch"></div>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {stack.map((s) => (
+          <div class="rounded-xl border border-gray-200 p-5">
+            <h3 class="text-lg font-semibold text-gray-900">{s.name}</h3>
+            <p class="mt-2">{s.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3 id="load" class="mt-14 scroll-mt-20 text-3xl font-semibold text-gray-900">Staying responsive under heavy load</h3>
+      <p class="mt-4 max-w-[68ch] text-lg leading-relaxed">
+        Simulations are CPU-heavy, and they share one PC with everything else. So the app answers first and queues the rest: the forecast you asked for is worked out and saved right away, and anything slow or optional waits in a queue until there's room for it.
+      </p>
+      <div data-flow="queues"></div>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {load.map((s) => (
+          <div class="rounded-xl border border-gray-200 p-5">
+            <h4 class="text-lg font-semibold text-gray-900">{s.name}</h4>
+            <p class="mt-2">{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Case studies -->
+    <section class="bg-[#eef4fa] py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="cases" kicker="Engineering">Problems I ran into</Heading>
+        <div class="mt-8 space-y-8">
+          {cases.map((c) => (
+            <article id={c.id} class="scroll-mt-20 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
+              <div class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+                <div>
+                  <h3 class="text-2xl font-semibold text-gray-900">{c.title}</h3>
+                  <p class="mono mt-2 font-semibold" style="color: #c8102e">{c.metric}</p>
+                </div>
+                <div class="max-w-[64ch] space-y-3 text-lg leading-relaxed">
+                  {c.text.map((t) => <p>{t}</p>)}
+                </div>
+              </div>
+              {c.flow && <div class="mt-4" data-flow={c.flow}></div>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Tried and replaced -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="tried" kicker="Iteration">What I tried and replaced</Heading>
+      <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+        It started out built around betting prices. About a month in I took prices out of the model completely, since you can't fairly compare a forecast with prices it learned from. Other things I swapped out along the way:
+      </p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-gray-300">
+              <th class="py-3 pr-4 font-semibold text-gray-900">Before</th>
+              <th class="py-3 pr-4 font-semibold text-gray-900">After</th>
+              <th class="py-3 font-semibold text-gray-900">Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            {replaced.map(([a, b, c]) => (
+              <tr class="border-b border-gray-200 align-top">
+                <td class="py-3 pr-4">{a}</td>
+                <td class="py-3 pr-4">{b}</td>
+                <td class="py-3">{c}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3 class="mt-10 text-2xl font-semibold text-gray-900">Ideas that didn't make the cut</h3>
+      <p class="mt-3 max-w-[68ch]">How much each idea changed the prediction error (log loss) compared with the current version. Bars to the right made it worse.</p>
+      <div id="tried-chart"></div>
+    </section>
+
+    <!-- Results -->
+    <section class="bg-[#eef4fa] py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="results" kicker="Results">How well it works</Heading>
+        <div class="mt-8 grid gap-8 md:grid-cols-2">
+          <div class="rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-xl font-semibold text-gray-900">What works well</h3>
+            <ul class="mt-3 list-disc space-y-2 pl-5">
+              <li>Player forecasts are well calibrated, within 1.6 points on average over 9,130 player-games per line.</li>
+              <li>Win chances beat a simple baseline on a season the model never saw.</li>
+              <li>Better shot allocation improved accuracy in all six seasons tested.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-xl font-semibold text-gray-900">Against the betting markets</h3>
+            <p class="mt-3">I found the markets are very well calibrated and hard to beat. Where the app helps me is in spotting games where a price might be off, so I know where to look closer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screens -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="screens" kicker="The app">Screens</Heading>
+      <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+        The real app with its clock set to 21 December 2026. Prices in these pictures are made up, and the live screens are replays. Click a picture to see it bigger.
+      </p>
+      <div class="mt-8 grid gap-8 md:grid-cols-2">
+        {screens.map((s) => (
+          <figure>
+            <button type="button" data-zoom={m(s.file)} class="block w-full overflow-hidden rounded-lg border border-gray-200 transition hover:border-gray-400" aria-label={`Enlarge: ${s.alt}`}>
+              <img loading="lazy" src={m(s.file)} alt={s.alt} class="w-full" />
+            </button>
+            <figcaption class="mt-2 text-sm text-gray-600">{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="mt-14 grid items-start gap-10 md:grid-cols-[320px_1fr]">
+        <video
+          class="w-full max-w-[320px] rounded-2xl border border-gray-200"
+          controls muted loop playsinline preload="none"
+          poster={m("mobile-poster.jpg")} src={m("mobile.webm")}
+          aria-label="Recording: the dashboard on a phone"
+        ></video>
+        <div>
+          <h3 class="text-2xl font-semibold text-gray-900">On a phone</h3>
+          <p class="mt-3 max-w-[60ch] text-lg leading-relaxed">
+            Tables turn into cards, the menu moves to the bottom, and filters fold away. Away from home it is a private, signed-in view, and it can start a live simulation of a game in progress.
+          </p>
+          <button type="button" data-zoom={m("live-later-m.jpg")} class="mt-6 block overflow-hidden rounded-2xl border border-gray-200" aria-label="Enlarge: Live screen on a phone">
+            <img loading="lazy" src={m("live-later-m.jpg")} alt="Live screen on a phone" class="w-[280px]" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="mx-auto max-w-6xl px-6 pb-14 text-sm text-gray-600">
+      Hockey data comes from the NHL, SportsDataverse and MoneyPuck. This project isn't affiliated with the NHL, its teams or any sportsbook.
+    </p>
+  </main>
+  <Lightbox />
+  <Footer />
+  <script is:inline src="/js/dia.js"></script>
+  <script is:inline src="/js/sports-better.js"></script>
+</Base>

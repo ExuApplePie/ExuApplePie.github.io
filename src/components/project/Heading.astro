@@ -1,0 +1,10 @@
+---
+interface Props { id?: string; kicker?: string }
+const { id, kicker } = Astro.props;
+---
+
+<div id={id} class="scroll-mt-20">
+  {kicker && <p class="mono text-sm font-semibold uppercase tracking-wider" style="color: var(--accent)">{kicker}</p>}
+  <h2 class="mt-1 text-3xl font-bold text-gray-900 sm:text-4xl"><slot /></h2>
+  <div class="mt-2 h-[5px] w-[75px] rounded-full" style="background-color: var(--accent)"></div>
+</div>

@@ -1,0 +1,41 @@
+---
+import { siteConfig } from "../config";
+const items = siteConfig.moreProjects ?? [];
+---
+
+{
+  items.length > 0 && (
+    <section id="more-projects" class="px-8 pb-8 sm:px-12 md:px-16 lg:px-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <div class="lg:col-span-4">
+          <h3 class="text-2xl sm:text-3xl font-bold text-gray-900">School and smaller projects</h3>
+          <p class="mt-3 text-gray-600">Course projects and things I built to learn.</p>
+        </div>
+        <ul class="lg:col-span-8 divide-y divide-gray-200 border-y border-gray-200">
+          {items.map((p) => (
+            <li class="py-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h4 class="text-lg font-bold text-gray-900">
+                  {p.link ? (
+                    <a href={p.link} target="_blank" rel="noopener noreferrer" class="hover:underline">
+                      {p.name} ↗
+                    </a>
+                  ) : (
+                    p.name
+                  )}
+                </h4>
+                <span class="text-sm text-gray-500">{p.when}</span>
+              </div>
+              <p class="mt-2 text-gray-600 leading-relaxed">{p.description}</p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {p.skills.map((s) => (
+                  <span class="rounded-md border border-gray-300 px-2 py-0.5 text-xs text-gray-700">{s}</span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

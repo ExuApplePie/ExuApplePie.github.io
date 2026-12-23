@@ -1,0 +1,236 @@
+---
+import Base from "../../layouts/Base.astro";
+import TopBar from "../../components/project/TopBar.astro";
+import Heading from "../../components/project/Heading.astro";
+import Lightbox from "../../components/project/Lightbox.astro";
+import Footer from "../../components/Footer.astro";
+import "../../styles/diagrams.css";
+
+const m = (f: string) => `/media/contact-sync/${f}`;
+const repo = "https://github.com/ExuApplePie/M365-Contact-Sync";
+
+const stats = [
+  { value: "2 to 5", label: "people sharing one set of contacts" },
+  { value: "4,394", label: "situations between two copies, every one checked" },
+  { value: "546", label: "automated checks across 34 situations" },
+  { value: "39 / 39", label: "checks passed on two real Microsoft 365 mailboxes" },
+];
+
+const merges = [
+  ["You change the mobile number, Ann changes the job title", "Both edits reach everybody"],
+  ["You both change the mobile number to different values", "Nothing is overwritten. One person picks the right value, and that answer goes to everybody"],
+  ["You both make the same edit", "Treated as one edit, with no question"],
+  ["One of you only changes spacing, capitals or phone formatting", "Not counted as an edit, so nothing is sent"],
+];
+
+const rules = [
+  ["You see it first", "A manual sync lists every change and waits for your approval."],
+  ["Deletes always ask", "When a colleague deletes a shared contact, your copy stays until you decide."],
+  ["Private stays private", "Only contacts in the Shared category are synced, and Outlook's Private mark always wins."],
+  ["Small steps when automatic", "Automatic sync makes at most 20 changes at a time. Anything unusual waits for you."],
+  ["Backed up first", "Your contacts are saved before a sync changes them, and you can restore them one by one."],
+  ["Cut off? It finishes later", "The next sync completes an interrupted one. Damaged or outdated files are rejected."],
+];
+
+const screens = [
+  ["01-ready", "Ready to check for changes"],
+  ["02-questions", "Changes found, with questions to answer"],
+  ["03-same-person", "Is this the same person? Two contacts side by side"],
+  ["04-changes", "What changes in your Outlook, and what your group will get"],
+  ["05-review", "The final list, before anything is changed"],
+  ["06-done", "Sync finished"],
+  ["07-contacts", "All your contacts, with a switch to share each one"],
+  ["08-share", "Sharing one more contact"],
+  ["09-search", "Search by name, company, email or phone"],
+  ["10-edit", "Editing a contact"],
+  ["11-deletes", "A colleague deleted a contact, and your copy waits for you"],
+  ["12-restore", "Restoring from a backup"],
+  ["13-activity", "Is everything working?"],
+  ["14-history", "What was synced, and when"],
+  ["15-settings", "Settings"],
+];
+
+const spec = [
+  ["PC", "Windows 10 or 11"],
+  ["Accounts", "Two to five Microsoft 365 mailboxes on Exchange Online"],
+  ["Storage", "A SharePoint site that only those people can open"],
+  ["Built with", "Windows PowerShell 5.1, WPF and Microsoft Graph"],
+  ["Licence", "MIT, open source"],
+];
+---
+
+<Base
+  title="M365 Contact Sync"
+  description="A Windows app that keeps shared Microsoft 365 contacts identical for two to five people, so they show up in every Outlook, on phones and in caller ID."
+>
+  <TopBar />
+  <main class="case-study dia-root text-gray-700">
+    <!-- Hero -->
+    <section class="border-b-4 bg-gray-50" style="border-color: var(--accent)">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 lg:grid-cols-[1fr_1.4fr] lg:py-16">
+        <div>
+          <a href="/#projects" class="mono text-sm" style="color: var(--accent)">&larr; All projects</a>
+          <h1 class="mt-3 text-4xl font-bold text-gray-900 sm:text-5xl">M365 Contact Sync</h1>
+          <p class="mt-5 text-xl leading-snug text-gray-700">
+            A Windows app that keeps shared contacts the same for two to five people on Microsoft 365. Everyone gets a real copy in their own Outlook, so the contacts also reach their phone and caller ID.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            {["PowerShell", "WPF", "Microsoft Graph", "SharePoint", "Exchange Online"].map((s) => (
+              <span class="rounded-md bg-gray-900 px-2.5 py-1 text-xs font-medium text-white">{s}</span>
+            ))}
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href={repo} class="rounded-lg px-5 py-3 font-semibold text-white" style="background-color: var(--accent)">View the code ↗</a>
+          </div>
+        </div>
+        <figure>
+          <video
+            class="w-full rounded-xl border-4 border-white bg-white shadow-lg"
+            controls muted playsinline preload="metadata"
+            poster={m("06-done.jpg")} src={m("demo.mp4")}
+            aria-label="Recording: Contact Sync finding changes, settling a conflict, spotting a duplicate and syncing"
+          ></video>
+          <figcaption class="mt-2 text-sm text-gray-600">
+            The real app, running on invented contacts with a pretend Outlook and SharePoint. It finds changes, settles a conflict, spots a duplicate and syncs. 77 seconds, no sound.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Numbers -->
+    <section class="mx-auto max-w-6xl px-6 py-10">
+      <dl class="grid grid-cols-2 gap-6 md:grid-cols-4">
+        {stats.map((s) => (
+          <div class="rounded-xl border border-gray-200 bg-gray-50 p-5">
+            <dt class="text-sm text-gray-600">{s.label}</dt>
+            <dd class="mono mt-1 text-3xl font-bold text-gray-900">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <!-- Problem -->
+    <section class="mx-auto grid max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[1fr_2fr]">
+      <Heading id="problem" kicker="Why">The problem</Heading>
+      <div class="max-w-[68ch] space-y-4 text-lg leading-relaxed">
+        <p>A small office wants one shared list of client contacts. The usual answer is a shared mailbox, but its contacts don't show up in the new Outlook, and they never reach anyone's phone or caller ID.</p>
+        <p>A contact in your own Contacts folder is the one place every version of Outlook and every phone can read. So this app gives each person a real copy and keeps those copies the same, without anyone opening anybody else's mailbox.</p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="bg-gray-50 py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="how" kicker="How it works">Nobody opens anybody else's mailbox</Heading>
+        <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+          Each PC signs in as its own user only. The PCs meet in one private SharePoint folder, where each publishes a file of its shared contacts and reads the others'. Press Play to follow one sync.
+        </p>
+        <div data-flow="route"></div>
+        <div class="mt-10 grid gap-8 md:grid-cols-2">
+          <div class="rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-xl font-semibold text-gray-900">Why no server?</h3>
+            <p class="mt-3">PowerShell is already on every Windows PC. There's nothing to install or host, and no Azure subscription to pay for. An administrator registers the app once, and everyone copies the folder and signs in.</p>
+          </div>
+          <div class="rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-xl font-semibold text-gray-900">Only what changed</h3>
+            <p class="mt-3">The app asks Microsoft Graph only for contacts that changed since the last look, and keeps an encrypted copy of the list on the PC, so pages open straight away. Once a week it reads everything again to be sure.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Merge -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="merge" kicker="The merge">Two people edit the same contact, and both edits survive</Heading>
+      <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+        The app compares each copy, field by field, with the version everyone last agreed on. That three-way comparison is what lets it tell a real edit from a stale copy.
+      </p>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-gray-300">
+              <th class="py-3 pr-6 font-semibold text-gray-900">What happens</th>
+              <th class="py-3 font-semibold text-gray-900">After the sync</th>
+            </tr>
+          </thead>
+          <tbody>
+            {merges.map(([a, b]) => (
+              <tr class="border-b border-gray-200 align-top">
+                <td class="py-3 pr-6">{a}</td>
+                <td class="py-3">{b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 max-w-[68ch]">A real edit also beats a delete: if one person deletes a contact while another updates it, the updated contact is kept for everybody.</p>
+    </section>
+
+    <!-- Rules -->
+    <section class="bg-gray-50 py-14">
+      <div class="mx-auto max-w-6xl px-6">
+        <Heading id="rules" kicker="Safety">Careful with other people's address books</Heading>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {rules.map(([t, d]) => (
+            <div class="rounded-xl border border-gray-200 bg-white p-5">
+              <h3 class="text-lg font-semibold text-gray-900">{t}</h3>
+              <p class="mt-2">{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Screens -->
+    <section class="mx-auto max-w-6xl px-6 py-14">
+      <Heading id="screens" kicker="The app">Screen by screen</Heading>
+      <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
+        Every person, company and number in these pictures is invented. Click a picture to see it bigger.
+      </p>
+      <div class="mt-8 grid gap-8 md:grid-cols-2">
+        {screens.map(([f, t]) => (
+          <figure>
+            <button type="button" data-zoom={m(`${f}.jpg`)} class="block w-full overflow-hidden rounded-lg border border-gray-200 transition hover:border-gray-400" aria-label={`Enlarge: ${t}`}>
+              <img loading="lazy" src={m(`${f}.jpg`)} alt={`Contact Sync window: ${t}`} class="w-full" />
+            </button>
+            <figcaption class="mt-2 text-sm text-gray-600">{t}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- Testing -->
+    <section class="bg-gray-50 py-14">
+      <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-[1fr_1.2fr]">
+        <div>
+          <p class="mono text-7xl font-bold text-gray-900 sm:text-8xl">4,394</p>
+          <p class="mt-3 text-xl font-semibold text-gray-900">situations between two copies, every one checked</p>
+        </div>
+        <div class="max-w-[64ch] space-y-4 text-lg leading-relaxed">
+          <h2 class="text-3xl font-bold text-gray-900">The merge rules are tested on every case, not a sample</h2>
+          <p>The tests run the real decision code on every combination of a small but complete set of contacts. In each one, no one-sided edit is lost and no conflict is overwritten.</p>
+          <p>Groups of three to five are tested with fixed scenarios and random histories. In total that's 546 checks over 34 situations, run on every push, with longer random histories every night.</p>
+          <p>Those tests use simulated mailboxes. A separate end-to-end run on two real Microsoft 365 mailboxes, on two PCs, passed all 39 of its checks on 23 December 2026. It covered sharing, merging, conflicts, deletes, missing contacts, unsharing and duplicates.</p>
+          <p>How contacts and caller ID appear in each Outlook and on each phone is checked by hand, with a go-live checklist.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spec -->
+    <section class="mx-auto grid max-w-6xl gap-8 px-6 py-14 lg:grid-cols-[1fr_1.4fr]">
+      <Heading id="spec" kicker="Requirements">What it takes to run</Heading>
+      <dl>
+        {spec.map(([k, v]) => (
+          <div class="grid grid-cols-[130px_1fr] gap-4 border-t border-gray-200 py-3">
+            <dt class="font-semibold text-gray-900">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+  <Lightbox />
+  <Footer />
+  <script is:inline src="/js/dia.js"></script>
+  <script is:inline src="/js/contact-sync.js"></script>
+</Base>
