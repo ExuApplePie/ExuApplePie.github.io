@@ -42,7 +42,7 @@ export const siteConfig = {
   },
   // Draft written for you to edit: change anything that doesn't sound like you.
   aboutMe:
-    "I studied computer science at the University of Toronto, and I've worked as a software engineer, a developer, and a data analyst since. The common thread is that I like taking something slow or manual and making it quick and dependable, whether that's a test suite that takes too long or a report someone rebuilds by hand every week. A lot of my side projects start with something I use myself, like an overlay that does the maths for a game I play, or an app that gives me my own forecast for NHL games. Outside of work, I'm into hockey, photography and learning Japanese.",
+    "I studied computer science at the University of Toronto, and I've worked as a software engineer, a developer, and a data analyst since. The common thread is that I like taking something slow or manual and making it quick and dependable, whether that's a test suite that takes too long or a report someone rebuilds by hand every week. A lot of my side projects start with something I use myself, like an overlay that does the maths for a game I play, or an app that gives me my own forecast for NHL games. Outside of work, I'm into hockey, photography, and learning Japanese.",
   skills: [
     "Python",
     "C#",
