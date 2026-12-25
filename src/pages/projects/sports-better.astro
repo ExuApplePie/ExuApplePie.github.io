@@ -11,7 +11,7 @@ const m = (f: string) => `/media/sports-better/${f}`;
 const stats = [
   { value: "10,000", label: "simulations per game" },
   { value: "22,492", label: "past games, over 18 seasons" },
-  { value: "3,274", label: "automated tests" },
+  { value: "3,643", label: "automated tests" },
 ];
 
 const stack = [
@@ -172,9 +172,15 @@ const screens = [
   { file: "matchup-why.jpg", alt: "Why this forecast", caption: "Reasons, not only a number: what moves the forecast, and how each side wins." },
   { file: "injuries.jpg", alt: "Injury context", caption: "Who is out, for how long, and how the team did without and with each player. Shown as history, never fed to the forecast." },
   { file: "live-later.jpg", alt: "Live after two periods", caption: "Live: 3 to 0 after two periods, 91% to win." },
-  { file: "live-chart.jpg", alt: "Live win-chance chart", caption: "The same game over time: one dot per simulation, a dotted line per goal." },
+  { file: "live-chart.jpg", alt: "Live win-chance chart", caption: "The same game over time: the win chance at each saved simulation, joined into a line, with a dotted line for each goal." },
   { file: "accuracy.jpg", alt: "Model reliability", caption: "The accuracy page, which tracks how the forecasts have done over time." },
   { file: "stats-search.jpg", alt: "Stats search", caption: "Ask in plain words, and the app shows how it read the question so you can correct it. No language model involved." },
+];
+
+const detailed = [
+  { file: "games-detailed.jpg", alt: "Tonight's games in Detailed view", caption: "Games: each forecast's saved run, and the model's chance beside the sportsbook's price for every game." },
+  { file: "matchup-detailed.jpg", alt: "Model details for one game", caption: "One game: key takeaways, how unsure the numbers are, and how the forecast was computed." },
+  { file: "live-detailed.jpg", alt: "Live simulation in Detailed view", caption: "Live: what happens if each team scores next, projected final score, totals and overtime chance." },
 ];
 ---
 
@@ -456,6 +462,19 @@ const screens = [
           </figure>
         ))}
       </div>
+      <h3 id="detailed" class="mt-14 scroll-mt-20 text-2xl font-semibold text-gray-900">With Detailed view on</h3>
+      <p class="mt-3 max-w-[68ch] text-lg leading-relaxed">A switch at the top adds the working behind each number.</p>
+      <div class="mt-6 grid gap-8 md:grid-cols-2">
+        {detailed.map((s) => (
+          <figure>
+            <button type="button" data-zoom={m(s.file)} class="block w-full overflow-hidden rounded-lg border border-gray-200 transition hover:border-gray-400" aria-label={`Enlarge: ${s.alt}`}>
+              <img loading="lazy" src={m(s.file)} alt={s.alt} class="w-full" />
+            </button>
+            <figcaption class="mt-2 text-sm text-gray-600">{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
       <div class="mt-14 grid items-start gap-10 md:grid-cols-[320px_1fr]">
         <video
           class="w-full max-w-[320px] rounded-2xl border border-gray-200"
