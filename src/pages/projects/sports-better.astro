@@ -55,10 +55,43 @@ const inputs = [
   },
 ];
 
-const extraModels = [
-  ["Shots", "Shot attempts, expected ice time and role, the opponent, and how strictly the league is counting shots"],
-  ["Goalie saves", "The opponent's shot attempts, blocked shots, shots on net and how the score changes them"],
-  ["Totals, puck lines, win chance", "A goals model (goals, expected goals, shots, goalies, rest, home ice, league scoring level) combined with the simulator"],
+// What the simulator is handed for one game, after the rates above have been worked out.
+const handed = [
+  ["Each team", "Expected shots on goal"],
+  ["Each skater", "Share of those shots, chance that a shot goes in (and how unsure that is), and a weight for picking up assists"],
+  ["Each possible goalie", "Chance of starting, expected save rate (and how unsure that is)"],
+  ["League-wide", "How much shot counts swing from night to night, how many assists a goal gets, and how often goals come in overtime"],
+];
+
+const oneGame = [
+  "Pick each team's starting goalie, by how likely each one is to start, and how sharp they are tonight.",
+  "Draw how busy each team is, then each skater's shots. A busy night lifts the whole team together.",
+  "Turn shots into goals, using the shooter's finishing and the other goalie.",
+  "Give each goal zero, one or two assists to teammates.",
+  "If it's tied, play five minutes of overtime, then a coin-flip shootout.",
+];
+
+const outputs = [
+  { name: "The game", items: ["Win chance, and the three-way result after 60 minutes", "Score, total goals and puck lines", "Chance of overtime or a shootout"] },
+  { name: "Each skater", items: ["Chance of 1+, 2+ or 3+ points and goals", "Chance of 1+ or 2+ assists", "Chance of 1+ to 5+ shots, and the expected number"] },
+  { name: "Each goalie", items: ["Shots faced, saves and goals against", "Chance of reaching each save total"] },
+  { name: "Combined", items: ["The chance of several things happening in the same game, counted from the same runs", "How a team's win chance changes when a player scores"] },
+];
+
+// What sits on top of the simulator, in the order it is applied.
+const layers = [
+  {
+    name: "A shot model for each skater",
+    text: "It replaces the simulation's shot chances. It reads recent shot and attempt rates, tonight's expected ice time and role, the opponent, and how strictly the league is counting shots.",
+  },
+  {
+    name: "A saves model for goalies",
+    text: "It replaces the simulation's save chances by averaging two routes: the opponent's shot attempts through blocks and shots on net, and their shots on net adjusted for the score.",
+  },
+  {
+    name: "A blended game model",
+    text: "A separate goals model looks at each team's goals, expected goals and shots, the starting goalies, rest and home ice. Its answer is blended with the simulation's for totals and puck lines, and with the simulation's and a third, team-form model for the win chance. Each blend's weights were fitted on earlier seasons, and the goals model counts for the most.",
+  },
 ];
 
 // Grouped by what each package does in the app.
@@ -221,7 +254,7 @@ const screens = [
       <div class="mx-auto max-w-6xl px-6">
         <Heading id="how" kicker="How it works">How a forecast is made</Heading>
         <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">
-          For each shooter it estimates how many shots they take, how often those go in, and how good the goalie is. Players with only a few games are pulled toward the average, then the whole game is played out thousands of times, so a player's goals always add up with the team's score. Smaller models then refine a few of the lines.
+          For each shooter it estimates how many shots they take, how often those go in, and how good the goalie is. Players with only a few games are pulled toward the average, then the whole game is played out thousands of times, so a player's goals always add up with the team's score. Further models then take over or adjust some of the lines.
         </p>
         <p class="mt-3 text-sm text-gray-600">Press Play, or step through each diagram with Next.</p>
         <div data-flow="fc"></div>
@@ -240,15 +273,49 @@ const screens = [
             </div>
           ))}
         </div>
-        <p class="mt-6 max-w-[68ch]">Some lines get a second model on top of the simulation:</p>
-        <dl class="mt-3 space-y-3">
-          {extraModels.map(([name, text]) => (
+        <h3 id="simulation" class="mt-12 scroll-mt-20 text-2xl font-semibold text-gray-900">Inside the simulation</h3>
+        <p class="mt-3 max-w-[68ch] text-lg leading-relaxed">All of the history above is boiled down to a short list of numbers for each game:</p>
+        <dl class="mt-4 space-y-3">
+          {handed.map(([name, text]) => (
             <div class="grid gap-1 md:grid-cols-[14rem_1fr]">
               <dt class="font-semibold text-gray-900">{name}</dt>
               <dd class="max-w-[68ch]">{text}</dd>
             </div>
           ))}
         </dl>
+        <p class="mt-6 max-w-[68ch] text-lg leading-relaxed">Then it plays the game 10,000 times. Each time:</p>
+        <ol class="mt-3 max-w-[68ch] list-decimal space-y-2 pl-5">
+          {oneGame.map((step) => <li>{step}</li>)}
+        </ol>
+
+        <h3 class="mt-12 text-2xl font-semibold text-gray-900">What comes out</h3>
+        <p class="mt-3 max-w-[68ch] text-lg leading-relaxed">
+          10,000 complete box scores. A chance is just the share of those games where something happened, and each one comes with its fair decimal odds. If a team wins 5,800 of them, that's 58%, or odds of 1.72.
+        </p>
+        <div class="mt-6 grid gap-6 md:grid-cols-2">
+          {outputs.map((g) => (
+            <div class="rounded-xl border border-gray-200 bg-white p-5">
+              <h4 class="text-lg font-semibold text-gray-900">{g.name}</h4>
+              <ul class="mt-2 list-disc space-y-1 pl-5">
+                {g.items.map((i) => <li>{i}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <h3 id="layers" class="mt-12 scroll-mt-20 text-2xl font-semibold text-gray-900">From simulation to the odds you see</h3>
+        <p class="mt-3 max-w-[68ch] text-lg leading-relaxed">
+          The simulation is the base, not the final word. Where a more focused model tested better, it takes over or gets a say:
+        </p>
+        <ol class="mt-6 grid gap-6 md:grid-cols-3">
+          {layers.map((l, i) => (
+            <li class="rounded-xl border border-gray-200 bg-white p-5">
+              <h4 class="text-lg font-semibold text-gray-900">{i + 1}. {l.name}</h4>
+              <p class="mt-2">{l.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-4 max-w-[68ch]">Points, goals and assists still come straight from the simulation.</p>
         <h3 class="mt-10 text-2xl font-semibold text-gray-900">During a game</h3>
         <p class="mt-3 max-w-[68ch] text-lg leading-relaxed">
           The live simulator keeps the pregame view of both teams and plays only the time that is left, five seconds at a time, from the real score, clock and penalties.
